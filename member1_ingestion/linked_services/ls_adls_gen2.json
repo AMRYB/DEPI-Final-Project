@@ -1,0 +1,15 @@
+{
+  "name": "ls_adls_gen2",
+  "properties": {
+    "type": "AzureBlobFS",
+    "description": "Linked service to Azure Data Lake Storage Gen2",
+    "typeProperties": {
+      "url": "https://stroadextraction.dfs.core.windows.net",
+      "accountKey": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_keyvault", "type": "LinkedServiceReference" },
+        "secretName": "adls-account-key"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "ls_satellite_api",
+  "properties": {
+    "type": "RestService",
+    "description": "Generic REST connection to satellite imagery providers",
+    "typeProperties": {
+      "url": "@{linkedService().BaseUrl}",
+      "authenticationType": "OAuth2ClientCredential",
+      "tokenEndpoint": "@{linkedService().TokenEndpoint}",
+      "clientId": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_keyvault", "type": "LinkedServiceReference" },
+        "secretName": "satellite-client-id"
+      },
+      "clientSecret": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_keyvault", "type": "LinkedServiceReference" },
+        "secretName": "satellite-client-secret"
+      }
+    },
+    "parameters": {
+      "BaseUrl": { "type": "String" },
+      "TokenEndpoint": { "type": "String" }
+    }
+  }
+}

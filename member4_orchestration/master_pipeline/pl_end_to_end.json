@@ -1,0 +1,110 @@
+{
+  "name": "pl_end_to_end",
+  "properties": {
+    "description": "Master pipeline orchestrating Bronze → Silver → Gold flow",
+    "activities": [
+      {
+        "name": "01_RunIngestion",
+        "type": "ExecutePipeline",
+        "typeProperties": {
+          "pipeline": { "referenceName": "pl_sentinel_ingestion", "type": "PipelineReference" },
+          "waitOnCompletion": true,
+          "parameters": {
+            "region": "@pipeline().parameters.region",
+            "startDate": "@pipeline().parameters.startDate",
+            "endDate": "@pipeline().parameters.endDate"
+          }
+        }
+      },
+      {
+        "name": "02_CaptureMetadata",
+        "type": "ExecutePipeline",
+        "dependsOn": [{ "activity": "01_RunIngestion", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "pipeline": { "referenceName": "pl_metadata_capture", "type": "PipelineReference" },
+          "waitOnCompletion": true
+        }
+      },
+      {
+        "name": "03_Preprocessing",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "02_CaptureMetadata", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebookPath": "/member2_processing/notebooks/01_preprocessing"
+        }
+      },
+      {
+        "name": "04_CloudMasking",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "03_Preprocessing", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebookPath": "/member2_processing/notebooks/02_cloud_masking"
+        }
+      },
+      {
+        "name": "05_ModelInference",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "04_CloudMasking", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebookPath": "/member2_processing/notebooks/03_model_inference"
+        }
+      },
+      {
+        "name": "06_RasterToVector",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "05_ModelInference", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebookPath": "/member2_processing/notebooks/04_raster_to_vector"
+        }
+      },
+      {
+        "name": "07_LoadStaging",
+        "type": "Copy",
+        "dependsOn": [{ "activity": "06_RasterToVector", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "source": { "type": "JsonSource" },
+          "sink": { "type": "AzureSqlSink", "tableName": "staging.road_vectors" }
+        }
+      },
+      {
+        "name": "08_SpatialJoin",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [{ "activity": "07_LoadStaging", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "storedProcedureName": "gold.sp_spatial_join"
+        }
+      },
+      {
+        "name": "09_ChangeDetection",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [{ "activity": "08_SpatialJoin", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "storedProcedureName": "gold.sp_change_detection"
+        }
+      },
+      {
+        "name": "10_UpdateGoldLayer",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [{ "activity": "09_ChangeDetection", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "storedProcedureName": "gold.sp_update_gold_layer"
+        }
+      },
+      {
+        "name": "11_RefreshPowerBI",
+        "type": "WebActivity",
+        "dependsOn": [{ "activity": "10_UpdateGoldLayer", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "url": "https://api.powerbi.com/v1.0/myorg/datasets/{datasetId}/refreshes",
+          "method": "POST"
+        }
+      }
+    ],
+    "parameters": {
+      "region":    { "type": "String" },
+      "startDate": { "type": "String" },
+      "endDate":   { "type": "String" }
+    },
+    "annotations": ["MasterPipeline", "EndToEnd"]
+  }
+}

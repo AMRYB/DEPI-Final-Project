@@ -1,0 +1,75 @@
+{
+  "alerts": [
+    {
+      "name": "PipelineFailure",
+      "description": "Triggered when any ADF pipeline fails",
+      "severity": 1,
+      "scope": "/subscriptions/{sub-id}/resourceGroups/rg-road-extraction-prod/providers/Microsoft.DataFactory/factories/adf-road-extraction-prod",
+      "condition": {
+        "metricName": "PipelineFailedRuns",
+        "operator": "GreaterThan",
+        "threshold": 0,
+        "windowSize": "PT5M"
+      },
+      "actions": [
+        { "type": "email", "target": "data-team@company.com" },
+        { "type": "teams", "target": "https://teams-webhook-url" }
+      ]
+    },
+    {
+      "name": "DataFreshnessAlert",
+      "description": "Triggered if no new tiles ingested in 48 hours",
+      "severity": 2,
+      "condition": {
+        "queryType": "LogQuery",
+        "query": "BronzeIngestion_CL | where TimeGenerated > ago(48h) | count",
+        "operator": "Equal",
+        "threshold": 0
+      },
+      "actions": [
+        { "type": "email", "target": "data-team@company.com" }
+      ]
+    },
+    {
+      "name": "ModelAccuracyDegradation",
+      "description": "Triggered when IoU drops below 0.7",
+      "severity": 2,
+      "condition": {
+        "metricName": "ModelIoU",
+        "operator": "LessThan",
+        "threshold": 0.7,
+        "windowSize": "PT1H"
+      },
+      "actions": [
+        { "type": "email", "target": "ml-team@company.com" }
+      ]
+    },
+    {
+      "name": "CostThresholdExceeded",
+      "description": "Triggered when daily cost exceeds budget",
+      "severity": 3,
+      "condition": {
+        "metricName": "DailyCost",
+        "operator": "GreaterThan",
+        "threshold": 100,
+        "windowSize": "P1D"
+      },
+      "actions": [
+        { "type": "email", "target": "finance@company.com" }
+      ]
+    },
+    {
+      "name": "DatabricksJobFailure",
+      "description": "Triggered when a Databricks job fails",
+      "severity": 1,
+      "condition": {
+        "metricName": "JobFailedRuns",
+        "operator": "GreaterThan",
+        "threshold": 0
+      },
+      "actions": [
+        { "type": "email", "target": "data-team@company.com" }
+      ]
+    }
+  ]
+}

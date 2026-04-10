@@ -1,0 +1,65 @@
+// ============================================================
+// Useful KQL queries for monitoring the Road Extraction pipeline
+// ============================================================
+
+// 1. Pipeline success rate over the last 7 days
+ADFPipelineRun
+| where TimeGenerated > ago(7d)
+| summarize Total = count(),
+            Succeeded = countif(Status == "Succeeded"),
+            Failed = countif(Status == "Failed")
+            by PipelineName, bin(TimeGenerated, 1d)
+| extend SuccessRate = round(100.0 * Succeeded / Total, 2)
+| order by TimeGenerated desc
+
+// 2. Failed pipeline runs with error details
+ADFPipelineRun
+| where TimeGenerated > ago(24h)
+| where Status == "Failed"
+| project TimeGenerated, PipelineName, ErrorMessage = Error
+| order by TimeGenerated desc
+
+// 3. Tile ingestion volume per region
+BronzeIngestion_CL
+| where TimeGenerated > ago(30d)
+| summarize TilesIngested = count(),
+            DataVolumeMB = sum(FileSizeMB_d)
+            by Region_s, bin(TimeGenerated, 1d)
+| render timechart
+
+// 4. Model inference latency
+DatabricksJobs_CL
+| where TimeGenerated > ago(7d)
+| where JobName_s == "model_inference"
+| summarize AvgDurationSec = avg(DurationSec_d),
+            P95DurationSec = percentile(DurationSec_d, 95)
+            by bin(TimeGenerated, 1h)
+| render timechart
+
+// 5. Model accuracy trend
+MLflowMetrics_CL
+| where TimeGenerated > ago(30d)
+| where MetricName_s in ("iou", "f1", "precision", "recall")
+| summarize avg(MetricValue_d) by MetricName_s, bin(TimeGenerated, 1d)
+| render timechart
+
+// 6. Top regions by detected road changes
+SynapseQueries_CL
+| where TimeGenerated > ago(7d)
+| where QueryName_s == "ChangeDetectionSummary"
+| summarize Changes = sum(ChangeCount_d) by Region_s
+| top 10 by Changes
+
+// 7. Cost breakdown by service
+AzureCostManagement
+| where TimeGenerated > ago(30d)
+| summarize Cost = sum(PreTaxCost) by ServiceName, bin(TimeGenerated, 1d)
+| render barchart kind=stacked
+
+// 8. ADLS storage growth
+StorageBlobLogs
+| where TimeGenerated > ago(30d)
+| where AccountName == "stroadextractionprod"
+| summarize TotalSizeGB = sum(ResponseBodySize) / 1024 / 1024 / 1024
+            by ContainerName, bin(TimeGenerated, 1d)
+| render timechart

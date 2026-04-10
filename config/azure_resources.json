@@ -1,0 +1,56 @@
+{
+  "resource_naming_convention": {
+    "pattern": "{type}-{project}-{env}",
+    "examples": {
+      "resource_group": "rg-road-extraction-dev",
+      "storage": "stroadextractiondev",
+      "data_factory": "adf-road-extraction-dev",
+      "databricks": "dbw-road-extraction-dev",
+      "synapse": "syn-road-extraction-dev"
+    }
+  },
+  "required_resources": [
+    {
+      "type": "Storage Account",
+      "purpose": "ADLS Gen2 for Bronze/Silver/Gold layers",
+      "sku": "Standard_LRS",
+      "owner": "Member 1, 2, 3"
+    },
+    {
+      "type": "Data Factory",
+      "purpose": "Orchestration of all pipelines",
+      "owner": "Member 1, 4"
+    },
+    {
+      "type": "Databricks Workspace",
+      "purpose": "Image preprocessing and ML inference",
+      "sku": "Premium",
+      "owner": "Member 2"
+    },
+    {
+      "type": "Azure ML Workspace",
+      "purpose": "Model training and registry",
+      "owner": "Member 2"
+    },
+    {
+      "type": "Synapse Analytics",
+      "purpose": "Data warehouse for Gold layer",
+      "owner": "Member 3"
+    },
+    {
+      "type": "Power BI Workspace",
+      "purpose": "Dashboards and reports",
+      "owner": "Member 4"
+    },
+    {
+      "type": "Key Vault",
+      "purpose": "Secrets management",
+      "owner": "Member 4"
+    },
+    {
+      "type": "Log Analytics + Application Insights",
+      "purpose": "Monitoring and alerting",
+      "owner": "Member 4"
+    }
+  ]
+}

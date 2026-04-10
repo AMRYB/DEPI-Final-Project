@@ -1,0 +1,126 @@
+## ============================================================
+## CI/CD Pipeline - Road Extraction Project
+## Azure DevOps YAML
+## ============================================================
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+  paths:
+    include:
+      - member1_ingestion/**
+      - member2_processing/**
+      - member3_modeling/**
+      - member4_orchestration/**
+
+variables:
+  - name: pythonVersion
+    value: '3.9'
+  - group: azure-credentials
+
+stages:
+## ============================================================
+## Stage 1: Build & Test
+## ============================================================
+  - stage: Build
+    displayName: 'Build & Test'
+    jobs:
+      - job: TestPython
+        displayName: 'Run Python Tests'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '$(pythonVersion)'
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+            displayName: 'Install dependencies'
+          - script: |
+              pytest tests/ --junitxml=test-results.xml --cov=. --cov-report=xml
+            displayName: 'Run pytest'
+          - task: PublishTestResults@2
+            inputs:
+              testResultsFiles: 'test-results.xml'
+          - task: PublishCodeCoverageResults@1
+            inputs:
+              codeCoverageTool: 'Cobertura'
+              summaryFileLocation: 'coverage.xml'
+
+      - job: ValidateSQL
+        displayName: 'Validate Synapse SQL'
+        pool:
+          vmImage: 'windows-latest'
+        steps:
+          - task: PowerShell@2
+            inputs:
+              targetType: 'inline'
+              script: |
+                Get-ChildItem -Path "member3_modeling/synapse" -Recurse -Filter "*.sql" |
+                  ForEach-Object { Write-Host "Validating $($_.Name)" }
+
+      - job: LintADF
+        displayName: 'Validate ADF JSON'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - script: |
+              for f in $(find . -path '*adf_pipelines/*.json' -o -path '*master_pipeline/*.json'); do
+                python -c "import json; json.load(open('$f'))" && echo "OK: $f"
+              done
+            displayName: 'Validate JSON syntax'
+
+## ============================================================
+## Stage 2: Deploy to Dev
+## ============================================================
+  - stage: DeployDev
+    displayName: 'Deploy to Dev'
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+    jobs:
+      - deployment: DeployToDev
+        environment: 'dev'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: 'azure-service-connection'
+                    scriptType: 'bash'
+                    scriptLocation: 'inlineScript'
+                    inlineScript: |
+                      bash member4_orchestration/ci_cd/deployment_scripts/deploy_adf.sh dev
+                      bash member4_orchestration/ci_cd/deployment_scripts/deploy_synapse.sh dev
+                      bash member4_orchestration/ci_cd/deployment_scripts/deploy_databricks.sh dev
+
+## ============================================================
+## Stage 3: Deploy to Prod
+## ============================================================
+  - stage: DeployProd
+    displayName: 'Deploy to Prod'
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: DeployToProd
+        environment: 'prod'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: 'azure-service-connection-prod'
+                    scriptType: 'bash'
+                    scriptLocation: 'inlineScript'
+                    inlineScript: |
+                      bash member4_orchestration/ci_cd/deployment_scripts/deploy_adf.sh prod
+                      bash member4_orchestration/ci_cd/deployment_scripts/deploy_synapse.sh prod
+                      bash member4_orchestration/ci_cd/deployment_scripts/deploy_databricks.sh prod

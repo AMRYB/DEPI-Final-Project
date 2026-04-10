@@ -1,0 +1,55 @@
+{
+  "name": "pl_sentinel_ingestion",
+  "properties": {
+    "description": "Ingests Sentinel-2 satellite tiles for configured regions and lands them in the Bronze layer",
+    "activities": [
+      {
+        "name": "GetTileList",
+        "type": "WebActivity",
+        "typeProperties": {
+          "url": "@concat(pipeline().parameters.sentinelApiBaseUrl, '/api/v1/process')",
+          "method": "POST",
+          "authentication": {
+            "type": "ServicePrincipal"
+          }
+        }
+      },
+      {
+        "name": "ForEachTile",
+        "type": "ForEach",
+        "dependsOn": [{ "activity": "GetTileList", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "items": "@activity('GetTileList').output.tiles",
+          "isSequential": false,
+          "batchCount": 10,
+          "activities": [
+            {
+              "name": "DownloadTile",
+              "type": "Copy",
+              "typeProperties": {
+                "source": { "type": "RestSource" },
+                "sink": { "type": "AzureBlobFSSink" }
+              },
+              "inputs": [{ "referenceName": "ds_sentinel_api", "type": "DatasetReference" }],
+              "outputs": [{ "referenceName": "ds_raw_images", "type": "DatasetReference" }]
+            },
+            {
+              "name": "CaptureMetadata",
+              "type": "DatabricksNotebook",
+              "dependsOn": [{ "activity": "DownloadTile", "dependencyConditions": ["Succeeded"] }],
+              "typeProperties": {
+                "notebookPath": "/member1_ingestion/scripts/metadata_extractor"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "parameters": {
+      "sentinelApiBaseUrl": { "type": "String", "defaultValue": "https://services.sentinel-hub.com" },
+      "region": { "type": "String" },
+      "startDate": { "type": "String" },
+      "endDate": { "type": "String" }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "environment": "prod",
+  "azure": {
+    "subscription_id": "<your-subscription-id>",
+    "resource_group": "rg-road-extraction-prod",
+    "location": "westeurope"
+  },
+  "storage": {
+    "account_name": "stroadextractionprod",
+    "containers": {
+      "bronze": "bronze",
+      "silver": "silver",
+      "gold": "gold"
+    }
+  },
+  "data_factory": {
+    "name": "adf-road-extraction-prod"
+  },
+  "databricks": {
+    "workspace": "dbw-road-extraction-prod",
+    "cluster_id": "<cluster-id>"
+  },
+  "synapse": {
+    "workspace": "syn-road-extraction-prod",
+    "sql_pool": "sqlpool_prod"
+  },
+  "ml_workspace": {
+    "name": "aml-road-extraction-prod"
+  },
+  "ingestion": {
+    "providers": ["sentinel-2", "maxar", "planet"],
+    "regions": ["egypt-all", "saudi-arabia-all"],
+    "schedule": "0 1 * * *"
+  },
+  "processing": {
+    "tile_size": 512,
+    "model_version": "v1.0",
+    "min_confidence": 0.85
+  }
+}

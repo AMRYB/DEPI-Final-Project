@@ -1,0 +1,57 @@
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Azure
+.azure/
+*.publishsettings
+
+# Data files (large)
+*.tif
+*.tiff
+*.shp
+*.geojson
+*.h5
+*.pkl
+*.parquet
+data/bronze/images/*
+data/silver/road_masks/*
+data/silver/road_vectors/*
+data/gold/updated_maps/*
+!data/**/.gitkeep
+
+# Models
+*.pt
+*.pth
+*.onnx
+mlruns/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/

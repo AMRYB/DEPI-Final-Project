@@ -1,0 +1,36 @@
+{
+  "name": "pl_metadata_capture",
+  "properties": {
+    "description": "Captures and stores metadata for all newly ingested tiles in the Bronze layer",
+    "activities": [
+      {
+        "name": "ListNewTiles",
+        "type": "GetMetadata",
+        "typeProperties": {
+          "dataset": { "referenceName": "ds_raw_images", "type": "DatasetReference" },
+          "fieldList": ["childItems", "lastModified", "size"]
+        }
+      },
+      {
+        "name": "ExtractMetadata",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "ListNewTiles", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebookPath": "/member1_ingestion/scripts/metadata_extractor",
+          "baseParameters": {
+            "tile_paths": "@activity('ListNewTiles').output.childItems"
+          }
+        }
+      },
+      {
+        "name": "WriteToCatalog",
+        "type": "Copy",
+        "dependsOn": [{ "activity": "ExtractMetadata", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "source": { "type": "JsonSource" },
+          "sink": { "type": "AzureSqlSink", "tableName": "bronze.image_catalog" }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "ds_raw_images",
+  "properties": {
+    "type": "Binary",
+    "linkedServiceName": { "referenceName": "ls_adls_gen2", "type": "LinkedServiceReference" },
+    "description": "Bronze layer - raw GeoTIFF satellite tiles",
+    "parameters": {
+      "region": { "type": "String" },
+      "year": { "type": "String" },
+      "month": { "type": "String" },
+      "tile_id": { "type": "String" }
+    },
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "bronze",
+        "folderPath": "@concat('images/', dataset().region, '/', dataset().year, '/', dataset().month)",
+        "fileName": "@concat(dataset().tile_id, '.tif')"
+      }
+    }
+  }
+}
