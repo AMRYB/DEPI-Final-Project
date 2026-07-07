@@ -1,130 +1,119 @@
-# 🛰️ Road Extraction & Map Updating from Satellite Images
+# DEPI Final Project - EuroSAT Land-Use Classification
 
-A Microsoft Azure Data Engineering project that automates road extraction from satellite/aerial imagery and updates map data using a Medallion Architecture (Bronze → Silver → Gold).
+This repository contains a completed satellite image classification project built on the Kaggle EuroSAT dataset. The main deliverable is a Kaggle-ready notebook that trains an EfficientNetV2 model with transfer learning, fine-tuning, and test-time augmentation.
 
----
+## Project Summary
 
-## 📋 Project Overview
+EuroSAT contains Sentinel-2 satellite image patches grouped into 10 land-use and land-cover classes. The project trains a high-accuracy image classifier and exports reusable model artifacts for inference.
 
-This project ingests satellite imagery from multiple providers (Sentinel-2, Maxar, Planet), processes them through a deep learning model (U-Net) to extract road networks, detects changes against existing maps (OpenStreetMap), and visualizes the results on a Power BI dashboard.
+Dataset: [apollo2506/eurosat-dataset](https://www.kaggle.com/datasets/apollo2506/eurosat-dataset)
 
----
+## Current Results
 
-## 🏗️ Architecture
+| Metric | Value |
+| --- | ---: |
+| Images | 27,000 |
+| Classes | 10 |
+| Train / Validation / Test | 18,900 / 4,050 / 4,050 |
+| Model | EfficientNetV2B0 |
+| Best validation accuracy | 97.11% |
+| Test accuracy | 96.17% |
+| Test top-3 accuracy | 99.88% |
+| TTA test accuracy | 96.72% |
 
-```
-Satellite Images  →  [Bronze]  →  [Silver]  →  [Gold]  →  Map Updates + Dashboard
-   (Sentinel-2/         Raw         Processed     Road
-    Maxar/Planet)      Images       + ML Output   Vectors
-```
+The executed notebook is available at:
 
-**Tech Stack:**
-- **Storage:** Azure Data Lake Storage Gen2
-- **Orchestration:** Azure Data Factory
-- **Processing & ML:** Azure Databricks + Azure Machine Learning
-- **Data Warehouse:** Azure Synapse Analytics
-- **Visualization:** Power BI
-- **DevOps:** Azure DevOps + GitHub Actions
-- **Monitoring:** Azure Monitor + Log Analytics
+`notebooks/eurosat_efficientnetv2_kaggle.ipynb`
 
----
+Detailed metrics are saved in:
 
-## 👥 Team Structure
+- `reports/eurosat_metrics.json`
+- `reports/classification_report.csv`
+- `reports/final_report.md`
 
-| Member | Role | Folder |
-|--------|------|--------|
-| Member 1 | Data Ingestion Engineer | `member1_ingestion/` |
-| Member 2 | Data Processing & ML Engineer | `member2_processing/` |
-| Member 3 | Data Modeling & Map Update Engineer | `member3_modeling/` |
-| Member 4 | Orchestration, Visualization & DevOps Engineer | `member4_orchestration/` |
+## Repository Structure
 
----
+```text
+notebooks/
+  eurosat_efficientnetv2_kaggle.ipynb   # Executed Kaggle notebook
 
-## 📁 Project Structure
+reports/
+  eurosat_metrics.json                  # Parsed metrics from the run
+  classification_report.csv             # Per-class precision/recall/F1
+  final_report.md                       # Final project write-up
 
-```
-road-extraction-project/
-├── docs/                      # Documentation
-├── config/                    # Shared configurations
-├── member1_ingestion/         # Bronze Layer - Raw image ingestion
-├── member2_processing/        # Silver Layer - ML processing
-├── member3_modeling/          # Gold Layer - Data warehouse
-├── member4_orchestration/     # Orchestration + Dashboard + DevOps
-├── data/                      # ADLS Gen2 structure
-└── tests/                     # Unit & integration tests
+src/
+  eurosat_predict.py                    # Local inference script for exported model
+
+app/
+  streamlit_app.py                      # Simple upload-and-predict demo
+
+docs/
+  kaggle_run_guide.md                   # How to reproduce the Kaggle training run
 ```
 
----
+The older Azure road-extraction folders are kept in the repository as an optional cloud data-engineering blueprint. The finished ML deliverable in this version is the EuroSAT classification workflow.
 
-## 🚀 Getting Started
+## How to Run on Kaggle
 
-### Prerequisites
-- Azure Subscription with the following resources provisioned:
-  - Azure Data Lake Storage Gen2
-  - Azure Data Factory
-  - Azure Databricks Workspace
-  - Azure Synapse Analytics
-  - Azure Machine Learning Workspace
-- Python 3.9+
-- Azure CLI
+1. Open Kaggle and create a new notebook.
+2. Add the dataset: `apollo2506/eurosat-dataset`.
+3. Upload or open `notebooks/eurosat_efficientnetv2_kaggle.ipynb`.
+4. Enable GPU from notebook settings.
+5. Enable Internet for the first run so ImageNet weights can be downloaded.
+6. Run all cells.
 
-### Setup
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/<your-org>/road-extraction-project.git
-   cd road-extraction-project
-   ```
-2. Copy the environment template:
-   ```bash
-   cp .env.example .env
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Follow the detailed setup guide in `docs/setup_guide.md`
+The notebook saves:
 
----
+- `/kaggle/working/eurosat_efficientnetv2b0_best.weights.h5`
+- `/kaggle/working/eurosat_efficientnetv2b0_final.keras`
+- `/kaggle/working/eurosat_label_map.json`
 
-## 🔄 Workflow
+## Local Inference
 
-1. **Member 1** ingests raw satellite images → `data/bronze/`
-2. **Member 2** processes images & runs ML inference → `data/silver/`
-3. **Member 3** detects changes & updates the warehouse → `data/gold/`
-4. **Member 4** orchestrates everything & visualizes results
+After downloading the saved `.keras` model and `eurosat_label_map.json` from Kaggle:
 
----
+```bash
+python src/eurosat_predict.py \
+  --model path/to/eurosat_efficientnetv2b0_final.keras \
+  --labels path/to/eurosat_label_map.json \
+  --image path/to/test_image.jpg
+```
 
-## 🌿 Branching Strategy
+To run the demo app:
 
-- `main` → Protected, production-ready code
-- `develop` → Integration branch
-- `feature/member<N>-<task>` → Individual feature branches
-- All merges to `main` require Pull Request approval
+```bash
+streamlit run app/streamlit_app.py
+```
 
----
+## Classes
 
-## 📊 Deliverables
+- AnnualCrop
+- Forest
+- HerbaceousVegetation
+- Highway
+- Industrial
+- Pasture
+- PermanentCrop
+- Residential
+- River
+- SeaLake
 
-- ✅ End-to-end automated pipeline
-- ✅ Trained U-Net road segmentation model
-- ✅ Updated map layer with change detection
-- ✅ Power BI dashboard for monitoring
-- ✅ CI/CD pipeline + monitoring & alerts
+## Project Status
 
----
+Completed:
 
-## 📅 Timeline
+- Kaggle training notebook
+- Stratified train/validation/test split
+- Transfer learning with EfficientNetV2
+- Fine-tuning
+- Test-time augmentation
+- Evaluation report
+- Reusable inference script
+- Demo app scaffold
 
-| Week | Phase |
-|------|-------|
-| 1–2 | Environment setup + POC per member |
-| 3–5 | Parallel development of each layer |
-| 6–7 | Integration + end-to-end testing |
-| 8 | Documentation + dashboard + presentation |
+Recommended next improvement:
 
----
-
-## 📄 License
-
-This project is for educational purposes.
+- Try EfficientNetV2S or EfficientNetV2B2 on Kaggle for a possible accuracy lift.
+- Export a small set of sample prediction images for the presentation.
+- Add the downloaded final `.keras` model to a release artifact instead of committing it to Git.
