@@ -1,0 +1,44 @@
+{
+  "project": "DEPI EuroSAT Data Engineering Pipeline",
+  "dataset": {
+    "source": "kaggle",
+    "slug": "apollo2506/eurosat-dataset",
+    "expected_image_count": 27000,
+    "expected_classes": [
+      "AnnualCrop",
+      "Forest",
+      "HerbaceousVegetation",
+      "Highway",
+      "Industrial",
+      "Pasture",
+      "PermanentCrop",
+      "Residential",
+      "River",
+      "SeaLake"
+    ]
+  },
+  "medallion_layers": {
+    "bronze": "Raw image inventory and ingestion metadata",
+    "silver": "Validated image records and deterministic stratified split",
+    "gold": "Class distribution, model performance mart, and project KPIs"
+  },
+  "default_paths": {
+    "kaggle_input_root": "/kaggle/input/eurosat-dataset",
+    "kaggle_output_dir": "/kaggle/working/eurosat_pipeline",
+    "local_output_dir": "outputs/eurosat_pipeline"
+  },
+  "split": {
+    "seed": 42,
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "quality_rules": [
+    "Dataset must contain image records",
+    "Each image path must exist",
+    "Image files must be non-empty",
+    "Image IDs must be unique",
+    "At least two classes must be present for pipeline validation",
+    "Full production run should contain all 10 EuroSAT classes"
+  ]
+}
