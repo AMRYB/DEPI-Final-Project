@@ -1,24 +1,24 @@
-# 🏗️ Architecture Documentation
+# ️ Architecture Documentation
 
 ## Medallion Architecture Overview
 
 This project follows the **Medallion Architecture** pattern, organizing data into three quality layers:
 
-### 🥉 Bronze Layer (Raw)
+###  Bronze Layer (Raw)
 - **Owner:** Member 1
 - **Content:** Raw satellite images as ingested from APIs
 - **Format:** GeoTIFF (`.tif`)
 - **Path:** `data/bronze/images/{region}/{year}/{month}/{tile_id}.tif`
 - **Retention:** Indefinite (immutable)
 
-### 🥈 Silver Layer (Processed)
+###  Silver Layer (Processed)
 - **Owner:** Member 2
 - **Content:** Cleaned images + ML model outputs (road masks + vectors)
 - **Format:** GeoTIFF masks + GeoJSON vectors
 - **Path:** `data/silver/road_masks/...` and `data/silver/road_vectors/...`
 - **Retention:** 6 months rolling
 
-### 🥇 Gold Layer (Business-Ready)
+###  Gold Layer (Business-Ready)
 - **Owner:** Member 3
 - **Content:** Updated map layer with change detection applied
 - **Format:** Synapse tables + final GeoJSON

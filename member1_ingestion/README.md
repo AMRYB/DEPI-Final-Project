@@ -1,19 +1,19 @@
-# 👤 Member 1 — Data Ingestion Engineer
+#  Member 1 — Data Ingestion Engineer
 
-## 🎯 Responsibility
+##  Responsibility
 Ingest raw satellite imagery from external providers and land it in the **Bronze Layer** of ADLS Gen2.
 
 ---
 
-## 📦 Deliverables
-- ✅ Azure Data Factory pipelines for each provider (Sentinel, Maxar, Planet)
-- ✅ Bronze layer organized by `region/year/month/tile_id`
-- ✅ Metadata catalog for all ingested tiles
-- ✅ Schema validation and file integrity checks
+##  Deliverables
+-  Azure Data Factory pipelines for each provider (Sentinel, Maxar, Planet)
+-  Bronze layer organized by `region/year/month/tile_id`
+-  Metadata catalog for all ingested tiles
+-  Schema validation and file integrity checks
 
 ---
 
-## 📁 Folder Structure
+##  Folder Structure
 
 ```
 member1_ingestion/
@@ -25,7 +25,7 @@ member1_ingestion/
 
 ---
 
-## 🔧 Tasks
+##  Tasks
 
 1. **Setup ADF Linked Services**
    - ADLS Gen2 connection
@@ -44,7 +44,7 @@ member1_ingestion/
 
 ---
 
-## 📤 Handoff to Member 2
+##  Handoff to Member 2
 
 **Output Location:** `data/bronze/images/{region}/{year}/{month}/{tile_id}.tif`
 
@@ -54,7 +54,7 @@ member1_ingestion/
 
 ---
 
-## 🧪 Testing
+##  Testing
 ```bash
 pytest tests/test_ingestion.py
 ```

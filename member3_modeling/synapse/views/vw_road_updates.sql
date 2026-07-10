@@ -1,9 +1,4 @@
--- =============================================
--- View: vw_road_updates
--- Reporting view that combines facts and dimensions
--- for Power BI consumption.
--- =============================================
-
+﻿
 CREATE OR ALTER VIEW gold.vw_road_updates AS
 SELECT
     f.change_id,
@@ -30,3 +25,4 @@ FROM gold.fact_road_changes f
 INNER JOIN gold.dim_roads   d ON d.road_sk   = f.road_sk
 INNER JOIN gold.dim_regions r ON r.region_sk = f.region_sk
 INNER JOIN gold.dim_time    t ON t.date_sk   = f.date_sk;
+

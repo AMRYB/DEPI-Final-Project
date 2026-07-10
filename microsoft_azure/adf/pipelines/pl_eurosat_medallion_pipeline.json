@@ -1,0 +1,107 @@
+{
+  "name": "pl_eurosat_medallion_pipeline",
+  "properties": {
+    "description": "Microsoft Azure Data Factory orchestration for the EuroSAT Bronze/Silver/Gold pipeline.",
+    "parameters": {
+      "rawDatasetPath": {
+        "type": "String",
+        "defaultValue": "raw/eurosat/rgb"
+      },
+      "pipelineOutputPath": {
+        "type": "String",
+        "defaultValue": "gold/eurosat"
+      },
+      "modelMetricsPath": {
+        "type": "String",
+        "defaultValue": "reports/eurosat_metrics.json"
+      }
+    },
+    "activities": [
+      {
+        "name": "01_Check_Source_Data",
+        "type": "GetMetadata",
+        "typeProperties": {
+          "dataset": {
+            "referenceName": "ds_adls_eurosat_raw",
+            "type": "DatasetReference",
+            "parameters": {
+              "folderPath": "@pipeline().parameters.rawDatasetPath"
+            }
+          },
+          "fieldList": ["exists", "childItems"]
+        }
+      },
+      {
+        "name": "02_Run_Medallion_Pipeline",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "01_Check_Source_Data",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "typeProperties": {
+          "notebookPath": "/Shared/depi/eurosat/run_medallion_pipeline",
+          "baseParameters": {
+            "input_root": "@pipeline().parameters.rawDatasetPath",
+            "output_dir": "@pipeline().parameters.pipelineOutputPath",
+            "metrics_path": "@pipeline().parameters.modelMetricsPath"
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "ls_databricks_eurosat",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "03_Check_Data_Quality",
+        "type": "Lookup",
+        "dependsOn": [
+          {
+            "activity": "02_Run_Medallion_Pipeline",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "typeProperties": {
+          "dataset": {
+            "referenceName": "ds_adls_eurosat_quality_report",
+            "type": "DatasetReference"
+          },
+          "firstRowOnly": true
+        }
+      },
+      {
+        "name": "04_Load_Gold_To_Synapse",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "03_Check_Data_Quality",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "typeProperties": {
+          "storedProcedureName": "gold.sp_load_eurosat_gold"
+        },
+        "linkedServiceName": {
+          "referenceName": "ls_synapse_eurosat",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "05_Refresh_PowerBI",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "04_Load_Gold_To_Synapse",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "typeProperties": {
+          "method": "POST",
+          "url": "https://api.powerbi.com/v1.0/myorg/groups/{workspaceId}/datasets/{datasetId}/refreshes"
+        }
+      }
+    ],
+    "annotations": ["DEPI", "MicrosoftAzure", "EuroSAT", "DataEngineering"]
+  }
+}

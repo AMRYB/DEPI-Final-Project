@@ -1,4 +1,4 @@
-# 📊 Power BI Dashboard - Data Model
+#  Power BI Dashboard - Data Model
 
 ## Overview
 The dashboard consumes the `gold.vw_road_updates` view from Synapse via DirectQuery for near real-time insights.

@@ -1,9 +1,4 @@
--- =============================================
--- Stored Procedure: sp_spatial_join
--- Matches newly extracted road geometries to existing dim_roads
--- using a buffer-based spatial proximity check.
--- =============================================
-
+﻿
 CREATE PROCEDURE gold.sp_spatial_join
     @region_sk      INT,
     @buffer_meters  FLOAT = 10.0
@@ -11,10 +6,8 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Truncate the staging table for matches
     TRUNCATE TABLE staging.spatial_matches;
 
-    -- Match each new vector to the closest existing road within the buffer
     INSERT INTO staging.spatial_matches
         (new_road_sk, existing_road_sk, distance_m, overlap_pct)
     SELECT
@@ -22,7 +15,6 @@ BEGIN
         d.road_sk      AS existing_road_sk,
         geometry::STGeomFromText(s.geometry_wkt, 4326)
             .STDistance(geometry::STGeomFromText(d.geometry_wkt, 4326)) AS distance_m,
-        -- Approximation: ratio of intersection length to new geometry length
         CASE
             WHEN geometry::STGeomFromText(s.geometry_wkt, 4326)
                     .STIntersects(geometry::STGeomFromText(d.geometry_wkt, 4326)) = 1
@@ -42,3 +34,4 @@ BEGIN
 
     PRINT 'Spatial matching complete for region ' + CAST(@region_sk AS VARCHAR);
 END;
+

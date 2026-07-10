@@ -1,20 +1,20 @@
-# 👤 Member 2 — Data Processing & ML Engineer
+#  Member 2 — Data Processing & ML Engineer
 
-## 🎯 Responsibility
+##  Responsibility
 Process raw satellite images and run a deep learning model to extract road networks. Outputs land in the **Silver Layer**.
 
 ---
 
-## 📦 Deliverables
-- ✅ Databricks notebooks for preprocessing pipeline
-- ✅ Trained U-Net model for road segmentation
-- ✅ Raster-to-vector conversion logic
-- ✅ MLflow model registry with versioning
-- ✅ Evaluation metrics (IoU, F1-score, Precision, Recall)
+##  Deliverables
+-  Databricks notebooks for preprocessing pipeline
+-  Trained U-Net model for road segmentation
+-  Raster-to-vector conversion logic
+-  MLflow model registry with versioning
+-  Evaluation metrics (IoU, F1-score, Precision, Recall)
 
 ---
 
-## 📁 Folder Structure
+##  Folder Structure
 
 ```
 member2_processing/
@@ -25,7 +25,7 @@ member2_processing/
 
 ---
 
-## 🔧 Tasks
+##  Tasks
 
 1. **Preprocessing**
    - Tile large images into 512×512 patches
@@ -45,11 +45,11 @@ member2_processing/
 
 ---
 
-## 📥 Input from Member 1
+##  Input from Member 1
 **Location:** `data/bronze/images/{region}/{year}/{month}/*.tif`
 **Format:** GeoTIFF
 
-## 📤 Handoff to Member 3
+##  Handoff to Member 3
 **Location:**
 - Masks: `data/silver/road_masks/...`
 - Vectors: `data/silver/road_vectors/*.geojson`
@@ -58,7 +58,7 @@ member2_processing/
 
 ---
 
-## 🧪 Testing
+##  Testing
 ```bash
 pytest tests/test_processing.py
 ```

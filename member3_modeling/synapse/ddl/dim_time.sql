@@ -1,14 +1,10 @@
--- =============================================
--- Dimension: dim_time
--- Standard date dimension
--- =============================================
-
+﻿
 IF OBJECT_ID('gold.dim_time', 'U') IS NOT NULL
     DROP TABLE gold.dim_time;
 
 CREATE TABLE gold.dim_time
 (
-    date_sk         INT             NOT NULL,   -- YYYYMMDD
+    date_sk         INT             NOT NULL,   
     full_date       DATE            NOT NULL,
     year            INT             NOT NULL,
     quarter         INT             NOT NULL,
@@ -26,7 +22,6 @@ WITH
     CLUSTERED INDEX (date_sk)
 );
 
--- Populate the date dimension (2020 - 2030)
 DECLARE @StartDate DATE = '2020-01-01';
 DECLARE @EndDate   DATE = '2030-12-31';
 
@@ -50,3 +45,4 @@ SELECT
     CASE WHEN DATEPART(WEEKDAY, d) IN (1, 7) THEN 1 ELSE 0 END
 FROM DateSeq
 OPTION (MAXRECURSION 0);
+

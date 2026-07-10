@@ -1,0 +1,22 @@
+{
+  "name": "ds_adls_eurosat_raw",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "ls_adls_eurosat",
+      "type": "LinkedServiceReference"
+    },
+    "parameters": {
+      "folderPath": {
+        "type": "String"
+      }
+    },
+    "type": "Binary",
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "raw",
+        "folderPath": "@dataset().folderPath"
+      }
+    }
+  }
+}

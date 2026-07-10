@@ -1,4 +1,4 @@
-# 📊 Data Dictionary
+#  Data Dictionary
 
 ## Bronze Layer
 

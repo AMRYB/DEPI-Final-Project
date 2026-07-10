@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EuroSAT Data Engineering Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f6f8fb; color: #1f2937; }
+    header { background: #0f172a; color: white; padding: 28px 40px; }
+    main { padding: 28px 40px; max-width: 1180px; margin: 0 auto; }
+    h1, h2 { margin: 0 0 14px; }
+    p { line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 22px 0; }
+    .card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }
+    .card span { display: block; color: #64748b; font-size: 13px; margin-bottom: 8px; }
+    .card strong { font-size: 24px; }
+    table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #e5e7eb; margin-bottom: 28px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { background: #e2e8f0; }
+    footer { color: #64748b; padding: 24px 40px 40px; max-width: 1180px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>EuroSAT Data Engineering Dashboard</h1>
+    <p>Bronze/Silver/Gold pipeline summary with downstream model KPIs.</p>
+  </header>
+  <main>
+    <h2>Project KPIs</h2>
+    <div class="grid"><section class='card'><span>Images</span><strong>27000</strong></section><section class='card'><span>Classes</span><strong>10</strong></section><section class='card'><span>Best validation accuracy</span><strong>97.11%</strong></section><section class='card'><span>Test accuracy</span><strong>96.17%</strong></section><section class='card'><span>TTA test accuracy</span><strong>96.72%</strong></section><section class='card'><span>Top-3 accuracy</span><strong>99.88%</strong></section></div>
+    <h2>Dataset Summary</h2>
+    <p>Generated at: 2026-07-08T09:37:43+00:00</p>
+    <p>Splits: {&quot;test&quot;: 4050, &quot;train&quot;: 18900, &quot;validation&quot;: 4050}</p>
+    <h2>Class Distribution</h2>
+    <table><thead><tr><th>Class</th><th>Train</th><th>Validation</th><th>Test</th><th>Total</th></tr></thead><tbody><tr><td>AnnualCrop</td><td>2100</td><td>450</td><td>450</td><td>3000</td></tr><tr><td>Forest</td><td>2100</td><td>450</td><td>450</td><td>3000</td></tr><tr><td>HerbaceousVegetation</td><td>2100</td><td>450</td><td>450</td><td>3000</td></tr><tr><td>Highway</td><td>1750</td><td>375</td><td>375</td><td>2500</td></tr><tr><td>Industrial</td><td>1750</td><td>375</td><td>375</td><td>2500</td></tr><tr><td>Pasture</td><td>1400</td><td>300</td><td>300</td><td>2000</td></tr><tr><td>PermanentCrop</td><td>1750</td><td>375</td><td>375</td><td>2500</td></tr><tr><td>Residential</td><td>2100</td><td>450</td><td>450</td><td>3000</td></tr><tr><td>River</td><td>1750</td><td>375</td><td>375</td><td>2500</td></tr><tr><td>SeaLake</td><td>2100</td><td>450</td><td>450</td><td>3000</td></tr></tbody></table>
+    <h2>Model Performance By Class</h2>
+    <table><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>Support</th></tr></thead><tbody><tr><td>AnnualCrop</td><td>0.9724</td><td>0.9378</td><td>0.9548</td><td>450</td></tr><tr><td>Forest</td><td>0.9570</td><td>0.9889</td><td>0.9727</td><td>450</td></tr><tr><td>HerbaceousVegetation</td><td>0.9387</td><td>0.9533</td><td>0.9460</td><td>450</td></tr><tr><td>Highway</td><td>0.9548</td><td>0.9573</td><td>0.9561</td><td>375</td></tr><tr><td>Industrial</td><td>0.9893</td><td>0.9867</td><td>0.9880</td><td>375</td></tr><tr><td>Pasture</td><td>0.9559</td><td>0.9400</td><td>0.9479</td><td>300</td></tr><tr><td>PermanentCrop</td><td>0.9569</td><td>0.9467</td><td>0.9517</td><td>375</td></tr><tr><td>Residential</td><td>0.9867</td><td>0.9889</td><td>0.9878</td><td>450</td></tr><tr><td>River</td><td>0.9604</td><td>0.9707</td><td>0.9655</td><td>375</td></tr><tr><td>SeaLake</td><td>0.9955</td><td>0.9911</td><td>0.9933</td><td>450</td></tr></tbody></table>
+  </main>
+  <footer>
+    Built from Gold outputs under pipeline_outputs\full_eurosat_run\gold.
+  </footer>
+</body>
+</html>

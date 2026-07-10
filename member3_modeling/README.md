@@ -1,19 +1,19 @@
-# 👤 Member 3 — Data Modeling & Map Update Engineer
+#  Member 3 — Data Modeling & Map Update Engineer
 
-## 🎯 Responsibility
+##  Responsibility
 Design the data warehouse schema in Synapse, detect changes between newly extracted roads and the existing map, and produce the updated **Gold Layer**.
 
 ---
 
-## 📦 Deliverables
-- ✅ Star schema in Azure Synapse (dim_roads, fact_road_changes, etc.)
-- ✅ Stored procedures for change detection and spatial joins
-- ✅ Versioned road geometries (slowly changing dimensions)
-- ✅ Updated map layer with NEW / MODIFIED / REMOVED classifications
+##  Deliverables
+-  Star schema in Azure Synapse (dim_roads, fact_road_changes, etc.)
+-  Stored procedures for change detection and spatial joins
+-  Versioned road geometries (slowly changing dimensions)
+-  Updated map layer with NEW / MODIFIED / REMOVED classifications
 
 ---
 
-## 📁 Folder Structure
+##  Folder Structure
 
 ```
 member3_modeling/
@@ -26,7 +26,7 @@ member3_modeling/
 
 ---
 
-## 🔧 Tasks
+##  Tasks
 
 1. **Schema Design**
    - Star schema with road dimension and change fact
@@ -46,17 +46,17 @@ member3_modeling/
 
 ---
 
-## 📥 Input from Member 2
+##  Input from Member 2
 **Location:** `data/silver/road_vectors/*.geojson`
 
-## 📤 Handoff to Member 4
+##  Handoff to Member 4
 **Location:**
 - Synapse: `gold.dim_roads`, `gold.fact_road_changes`
 - Files: `data/gold/updated_maps/*.geojson`
 
 ---
 
-## 🧪 Testing
+##  Testing
 ```bash
 pytest tests/test_modeling.py
 ```

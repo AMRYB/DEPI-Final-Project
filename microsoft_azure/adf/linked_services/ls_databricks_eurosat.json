@@ -1,0 +1,19 @@
+{
+  "name": "ls_databricks_eurosat",
+  "properties": {
+    "type": "AzureDatabricks",
+    "typeProperties": {
+      "domain": "https://<databricks-workspace>.azuredatabricks.net",
+      "existingClusterId": "<cluster-id>",
+      "accessToken": {
+        "type": "AzureKeyVaultSecret",
+        "store": {
+          "referenceName": "ls_keyvault_eurosat",
+          "type": "LinkedServiceReference"
+        },
+        "secretName": "databricks-access-token"
+      }
+    },
+    "annotations": ["Databricks", "EuroSAT"]
+  }
+}

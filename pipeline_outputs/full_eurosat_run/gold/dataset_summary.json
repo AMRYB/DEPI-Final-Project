@@ -1,0 +1,23 @@
+{
+  "generated_at_utc": "2026-07-08T09:37:43+00:00",
+  "dataset_name": "EuroSAT RGB",
+  "row_count": 27000,
+  "class_count": 10,
+  "splits": {
+    "test": 4050,
+    "train": 18900,
+    "validation": 4050
+  },
+  "classes": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "ls_keyvault_eurosat",
+  "properties": {
+    "type": "AzureKeyVault",
+    "typeProperties": {
+      "baseUrl": "https://<key-vault-name>.vault.azure.net/"
+    },
+    "annotations": ["KeyVault", "Secrets"]
+  }
+}

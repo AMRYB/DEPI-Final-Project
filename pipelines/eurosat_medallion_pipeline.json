@@ -1,0 +1,79 @@
+{
+  "name": "eurosat_medallion_pipeline",
+  "description": "Data engineering pipeline for EuroSAT satellite image classification",
+  "source": {
+    "type": "KaggleDataset",
+    "dataset_slug": "apollo2506/eurosat-dataset",
+    "default_mount": "/kaggle/input/eurosat-dataset"
+  },
+  "activities": [
+    {
+      "name": "01_discover_dataset",
+      "layer": "source",
+      "type": "python_function",
+      "module": "src.eurosat_pipeline",
+      "function": "find_dataset_root",
+      "outputs": ["dataset_root"]
+    },
+    {
+      "name": "02_build_bronze_manifest",
+      "layer": "bronze",
+      "type": "python_function",
+      "module": "src.eurosat_pipeline",
+      "function": "build_bronze_manifest",
+      "depends_on": ["01_discover_dataset"],
+      "outputs": ["bronze/image_manifest.csv"]
+    },
+    {
+      "name": "03_validate_bronze",
+      "layer": "silver",
+      "type": "python_function",
+      "module": "src.eurosat_pipeline",
+      "function": "validate_bronze_manifest",
+      "depends_on": ["02_build_bronze_manifest"],
+      "outputs": ["silver/data_quality_report.json"]
+    },
+    {
+      "name": "04_create_dataset_split",
+      "layer": "silver",
+      "type": "python_function",
+      "module": "src.eurosat_pipeline",
+      "function": "create_silver_split",
+      "depends_on": ["03_validate_bronze"],
+      "outputs": ["silver/dataset_split.csv"]
+    },
+    {
+      "name": "05_train_evaluate_model",
+      "layer": "ml",
+      "type": "kaggle_notebook",
+      "notebook": "notebooks/eurosat_efficientnetv2_kaggle.ipynb",
+      "depends_on": ["04_create_dataset_split"],
+      "outputs": [
+        "reports/eurosat_metrics.json",
+        "reports/classification_report.csv",
+        "models/eurosat_efficientnetv2b0_final.keras"
+      ]
+    },
+    {
+      "name": "06_build_gold_analytics",
+      "layer": "gold",
+      "type": "python_function",
+      "module": "src.eurosat_pipeline",
+      "function": "build_gold_analytics",
+      "depends_on": ["04_create_dataset_split", "05_train_evaluate_model"],
+      "outputs": [
+        "gold/dataset_summary.json",
+        "gold/class_distribution.csv",
+        "gold/model_performance_by_class.csv",
+        "gold/project_kpis.json"
+      ]
+    }
+  ],
+  "quality_gates": [
+    "No missing source files",
+    "No empty image files",
+    "No duplicate image IDs",
+    "Expected train/validation/test split is produced",
+    "Gold KPI mart includes model metrics"
+  ]
+}

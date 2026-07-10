@@ -1,20 +1,20 @@
-# 👤 Member 4 — Orchestration, Visualization & DevOps Engineer
+#  Member 4 — Orchestration, Visualization & DevOps Engineer
 
-## 🎯 Responsibility
+##  Responsibility
 Tie all layers together with master orchestration, monitoring, and CI/CD. Visualize the final output for stakeholders.
 
 ---
 
-## 📦 Deliverables
-- ✅ End-to-end ADF master pipeline that chains Bronze → Silver → Gold
-- ✅ CI/CD pipelines on Azure DevOps for all code & infrastructure
-- ✅ Azure Monitor alerts and Log Analytics queries
-- ✅ Power BI dashboard with road change KPIs
-- ✅ Project documentation & data governance setup
+##  Deliverables
+-  End-to-end ADF master pipeline that chains Bronze → Silver → Gold
+-  CI/CD pipelines on Azure DevOps for all code & infrastructure
+-  Azure Monitor alerts and Log Analytics queries
+-  Power BI dashboard with road change KPIs
+-  Project documentation & data governance setup
 
 ---
 
-## 📁 Folder Structure
+##  Folder Structure
 
 ```
 member4_orchestration/
@@ -26,7 +26,7 @@ member4_orchestration/
 
 ---
 
-## 🔧 Tasks
+##  Tasks
 
 1. **Master Orchestration**
    - Chain Member 1, 2, 3 pipelines into a single ADF master pipeline
@@ -52,18 +52,18 @@ member4_orchestration/
 
 ---
 
-## 📥 Inputs from All Members
+##  Inputs from All Members
 - Member 1, 2, 3 pipelines
 - `gold.vw_road_updates` view (Member 3)
 
-## 📤 Output
+##  Output
 - Live Power BI dashboard
 - Operational alerts in Teams / email
 - Deployed CI/CD pipeline
 
 ---
 
-## 🧪 Testing
+##  Testing
 ```bash
 pytest tests/test_pipeline.py
 ```
